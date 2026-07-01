@@ -1,0 +1,22 @@
+
+
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Complaint Detail</title>
+</head>
+<body>
+
+<h1>{{ complaint.title }}</h1>
+
+<p>{{ complaint.description }}</p>
+
+<p>Status: {{ complaint.status }}</p>
+
+<a href="{% url 'complaints:update' complaint.id %}">Edit</a>
+<a href="{% url 'complaints:history' %}">History</a>
+<a href="{% url 'complaints:list' %}">Back</a>
+
+</body>
+</html>

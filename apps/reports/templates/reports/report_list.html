@@ -1,0 +1,83 @@
+
+
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Reports</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<h1>Reports Dashboard</h1>
+
+<h2>Filter by Date</h2>
+<form method="GET">
+    Start: <input type="date" name="start" value="{{ start }}">
+    End: <input type="date" name="end" value="{{ end }}">
+    <button type="submit">Filter</button>
+</form>
+
+<hr>
+
+<h2>Statistics</h2>
+<p>Total: {{ stats.total }}</p>
+<p>Pending: {{ stats.pending }}</p>
+<p>In Review: {{ stats.in_review }}</p>
+<p>Resolved: {{ stats.resolved }}</p>
+
+<hr>
+
+<h2>Bar Chart</h2>
+<canvas id="reportChart"></canvas>
+
+<script>
+new Chart(document.getElementById('reportChart'), {
+    type: 'bar',
+    data: {
+        labels: ['Pending', 'In Review', 'Resolved'],
+        datasets: [{
+            label: 'Complaints',
+            data: [{{ stats.pending }}, {{ stats.in_review }}, {{ stats.resolved }}],
+        }]
+    }
+});
+</script>
+
+<hr>
+
+<h2>Trend Chart</h2>
+<canvas id="trendChart"></canvas>
+
+<script>
+new Chart(document.getElementById('trendChart'), {
+    type: 'line',
+    data: {
+        labels: {{ trend_labels|safe }},
+        datasets: [{
+            label: 'Complaints per Day',
+            data: {{ trend_data|safe }},
+        }]
+    }
+});
+</script>
+
+<hr>
+
+<h2>Recent Complaints</h2>
+
+{% for complaint in complaints %}
+    <h3>
+        <a href="{% url 'reports:detail' complaint.id %}">
+            {{ complaint.title }}
+        </a>
+    </h3>
+    <p>Status: {{ complaint.status }}</p>
+{% endfor %}
+
+<br>
+
+<a href="{% url 'reports:export' %}">Export Data</a>
+
+</body>
+</html>

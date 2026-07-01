@@ -1,0 +1,16 @@
+
+
+
+
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Dashboard</h2>
+
+<p>Welcome to your dashboard, {{ user.username }}</p>
+
+<ul>
+    <li><a href="{% url 'complaints:list' %}">View Complaints</a></li>
+    <li><a href="{% url 'notifications:list' %}">View Notifications</a></li>
+</ul>
+{% endblock %}

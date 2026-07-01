@@ -1,0 +1,21 @@
+
+
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Profile</title>
+    <link rel="stylesheet" href="/static/css/bootstrap.min.css">
+</head>
+<body class="container mt-5">
+
+<h2>Profile</h2>
+
+<p><strong>Username:</strong> {{ request.user.username }}</p>
+<p><strong>Email:</strong> {{ request.user.email }}</p>
+<p><strong>Role:</strong> {{ request.user.role }}</p>
+
+<a href="{% url 'logout' %}" class="btn btn-danger mt-3">Logout</a>
+
+</body>
+</html>

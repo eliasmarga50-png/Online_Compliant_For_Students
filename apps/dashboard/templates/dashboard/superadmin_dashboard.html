@@ -1,0 +1,36 @@
+
+
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Super Admin Dashboard</title>
+</head>
+<body>
+
+<h1>Super Admin Dashboard</h1>
+
+<p>Total: {{ total }}</p>
+<p>Pending: {{ pending }}</p>
+<p>In Review: {{ in_review }}</p>
+<p>Resolved: {{ resolved }}</p>
+
+<p><strong>Unread Responses:</strong> {{ unread_responses }}</p>
+
+<hr>
+
+<h2>System Overview</h2>
+
+<p>Full system control panel</p>
+
+<h2>Recent Complaints</h2>
+
+{% for complaint in recent %}
+    <h3>{{ complaint.title }}</h3>
+    <p>Status: {{ complaint.status }}</p>
+
+    <a href="{% url 'complaints:detail' complaint.id %}">View</a>
+{% endfor %}
+
+</body>
+</html>

@@ -1,0 +1,37 @@
+
+
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Dashboard</title>
+</head>
+<body>
+
+<h1>Student Dashboard</h1>
+
+<p>Total: {{ total }}</p>
+<p>Pending: {{ pending }}</p>
+<p>In Review: {{ in_review }}</p>
+<p>Resolved: {{ resolved }}</p>
+
+<p><strong>Unread Responses:</strong> {{ unread_responses }}</p>
+
+<hr>
+
+<h2>Recent Complaints</h2>
+
+{% for complaint in complaints %}
+    <h3>{{ complaint.title }}</h3>
+    <p>Status: {{ complaint.status }}</p>
+{% empty %}
+    <p>No complaints yet.</p>
+{% endfor %}
+
+<br>
+
+<a href="{% url 'complaints:create' %}">Submit Complaint</a>
+<a href="{% url 'complaints:list' %}">View All</a>
+
+</body>
+</html>

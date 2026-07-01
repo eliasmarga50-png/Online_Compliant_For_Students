@@ -1,0 +1,30 @@
+
+
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Complaints List</title>
+</head>
+<body>
+
+<h1>My Complaints</h1>
+
+<a href="{% url 'complaints:create' %}">New Complaint</a>
+<a href="{% url 'complaints:history' %}">History</a>
+
+<hr>
+
+{% for complaint in complaints %}
+    <h3>
+        <a href="{% url 'complaints:detail' complaint.id %}">
+            {{ complaint.title }}
+        </a>
+    </h3>
+    <p>{{ complaint.status }}</p>
+{% empty %}
+    <p>No complaints.</p>
+{% endfor %}
+
+</body>
+</html>

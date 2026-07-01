@@ -1,0 +1,23 @@
+
+
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Report Detail</title>
+</head>
+<body>
+
+<h1>{{ complaint.title }}</h1>
+
+<p><strong>Description:</strong></p>
+<p>{{ complaint.description }}</p>
+
+<p>Status: {{ complaint.status }}</p>
+<p>User: {{ complaint.user.username }}</p>
+<p>Created: {{ complaint.created_at }}</p>
+
+<a href="{% url 'reports:list' %}">Back</a>
+
+</body>
+</html>

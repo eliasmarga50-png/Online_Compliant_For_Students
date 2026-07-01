@@ -1,0 +1,22 @@
+
+
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Notifications</title>
+</head>
+<body>
+
+    <h1>Notifications</h1>
+
+    {% for n in notifications %}
+        <div style="padding:10px; border-bottom:1px solid #ccc;">
+            {{ n }}
+        </div>
+    {% empty %}
+        <p>No notifications found.</p>
+    {% endfor %}
+
+</body>
+</html>
