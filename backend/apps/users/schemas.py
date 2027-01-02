@@ -83,3 +83,25 @@ class SuspendUserRequest(BaseModel):
     @classmethod
     def clean_reason(cls, value: str) -> str:
         return sanitize_text(value)
+
+
+class NotificationPreferencesUpdate(BaseModel):
+    email_enabled: bool | None = None
+    in_app_enabled: bool | None = None
+    status_updates: bool | None = None
+    new_messages: bool | None = None
+    escalations: bool | None = None
+
+
+class StudentProfileUpdateRequest(BaseModel):
+    full_name: str | None = Field(default=None, min_length=2, max_length=150)
+    department_id: str | None = None
+    department_name: str | None = Field(default=None, max_length=120)
+    year: int | None = Field(default=None, ge=1, le=8)
+    phone: str | None = Field(default=None, max_length=30)
+    notification_preferences: NotificationPreferencesUpdate | None = None
+
+    @field_validator("full_name")
+    @classmethod
+    def clean_full_name(cls, value: str | None) -> str | None:
+        return sanitize_text(value) if value is not None else None
