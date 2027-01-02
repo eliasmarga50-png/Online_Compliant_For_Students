@@ -1,7 +1,11 @@
 from rest_framework.views import APIView
 
 from apps.users.profile_services import ProfileService
-from apps.users.schemas import StudentProfileUpdateRequest
+from apps.users.schemas import (
+    AdminProfileUpdateRequest,
+    ChangePasswordRequest,
+    StudentProfileUpdateRequest,
+)
 from core.permissions import IsAuthenticatedUser
 from core.responses import success_response
 from core.validators import validate_schema
@@ -17,6 +21,22 @@ class ProfileView(APIView):
         return success_response(data={"user": profile})
 
     def patch(self, request):
-        payload = validate_schema(StudentProfileUpdateRequest, request.data)
-        profile = ProfileService().update_student_profile(request.user.id, payload)
+        service = ProfileService()
+        if request.user.role == "STUDENT":
+            payload = validate_schema(StudentProfileUpdateRequest, request.data)
+            profile = service.update_student_profile(request.user.id, payload)
+        else:
+            payload = validate_schema(AdminProfileUpdateRequest, request.data)
+            profile = service.update_admin_profile(request.user.id, payload)
         return success_response(data={"user": profile}, message="Profile updated successfully.")
+
+
+class ChangePasswordView(APIView):
+    """Allow an authenticated user to change their own password."""
+
+    permission_classes = [IsAuthenticatedUser]
+
+    def post(self, request):
+        payload = validate_schema(ChangePasswordRequest, request.data)
+        ProfileService().change_password(request.user.id, request.user.role, payload)
+        return success_response(message="Password changed successfully.")
