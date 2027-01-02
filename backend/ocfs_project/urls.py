@@ -11,6 +11,7 @@ urlpatterns = [
     # API v1
     path('api/v1/health/', api_health, name='api-health'),
     path('api/v1/health/db/', db_health, name='api-health-db'),
+    path('api/v1/auth/', include('apps.users.api_urls')),
     path('api/v1/schema/', SpectacularAPIView.as_view(), name='api-schema'),
     path('api/v1/docs/', SpectacularSwaggerView.as_view(url_name='api-schema'), name='api-docs'),
 

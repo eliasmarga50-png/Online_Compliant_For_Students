@@ -1,0 +1,30 @@
+from pydantic import BaseModel, Field, field_validator
+
+from core.validators import sanitize_text, validate_email_address, validate_password_strength
+
+
+class StudentRegisterRequest(BaseModel):
+    username: str = Field(min_length=3, max_length=50)
+    email: str = Field(min_length=5, max_length=255)
+    password: str = Field(min_length=8, max_length=128)
+    full_name: str = Field(min_length=2, max_length=150)
+    student_id: str = Field(min_length=3, max_length=50)
+    department_id: str | None = None
+    department_name: str | None = Field(default=None, max_length=120)
+    year: int | None = Field(default=None, ge=1, le=8)
+    phone: str | None = Field(default=None, max_length=30)
+
+    @field_validator("username", "full_name", "student_id")
+    @classmethod
+    def clean_strings(cls, value: str) -> str:
+        return sanitize_text(value)
+
+    @field_validator("email")
+    @classmethod
+    def validate_email(cls, value: str) -> str:
+        return validate_email_address(value)
+
+    @field_validator("password")
+    @classmethod
+    def validate_password(cls, value: str) -> str:
+        return validate_password_strength(value)

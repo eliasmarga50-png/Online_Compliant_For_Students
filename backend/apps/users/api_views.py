@@ -1,0 +1,22 @@
+from rest_framework.permissions import AllowAny
+from rest_framework.views import APIView
+
+from apps.users.schemas import StudentRegisterRequest
+from apps.users.services import AuthService
+from core.responses import created_response
+from core.validators import validate_schema
+
+
+class StudentRegisterView(APIView):
+    """Register a new university student account."""
+
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        payload = validate_schema(StudentRegisterRequest, request.data)
+        ip_address = request.META.get("REMOTE_ADDR")
+        user_data = AuthService().register_student(payload, ip_address=ip_address)
+        return created_response(
+            data={"user": user_data},
+            message="Student account registered successfully.",
+        )
