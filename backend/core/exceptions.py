@@ -7,7 +7,6 @@ from rest_framework import status
 from rest_framework.exceptions import APIException
 from rest_framework.exceptions import ValidationError as DRFValidationError
 from rest_framework.response import Response
-from rest_framework.views import exception_handler
 
 logger = logging.getLogger("ocfs.api")
 
@@ -93,6 +92,8 @@ def _build_error_payload(
 
 def custom_exception_handler(exc: Exception, context: dict[str, Any]) -> Response:
     """Centralized DRF exception handler returning consistent, safe error envelopes."""
+    from rest_framework.views import exception_handler
+
     request = context.get("request")
     request_id = getattr(request, "request_id", None) if request else None
 

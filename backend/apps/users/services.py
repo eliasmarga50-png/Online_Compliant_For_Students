@@ -17,7 +17,12 @@ from apps.users.schemas import (
     StudentRegisterRequest,
 )
 from apps.users.token_repository import UserTokenRepository
-from core.exceptions import AuthenticationError, ConflictError, PermissionDeniedError, ValidationError
+from core.exceptions import (
+    AuthenticationError,
+    ConflictError,
+    PermissionDeniedError,
+    ValidationError,
+)
 from core.jwt_service import create_token_pair, decode_token
 from core.security import hash_password, verify_password
 
