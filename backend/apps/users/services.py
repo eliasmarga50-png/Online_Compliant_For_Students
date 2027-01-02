@@ -1,11 +1,10 @@
-from django.contrib.auth.hashers import make_password
-
 from apps.audit.documents import AuditLogDocument
 from apps.audit.repositories import AuditLogRepository
 from apps.users.documents import UserDocument, UserRole
 from apps.users.repositories import UserRepository
 from apps.users.schemas import StudentRegisterRequest
 from core.exceptions import ConflictError
+from core.security import hash_password
 
 
 class AuthService:
@@ -28,7 +27,7 @@ class AuthService:
         user_doc = UserDocument(
             username=payload.username,
             email=payload.email,
-            password_hash=make_password(payload.password),
+            password_hash=hash_password(payload.password),
             full_name=payload.full_name,
             role=UserRole.STUDENT,
             student_id=payload.student_id,
