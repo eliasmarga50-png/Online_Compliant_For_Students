@@ -1,6 +1,5 @@
 import os
 import threading
-from typing import Optional
 
 from pymongo import MongoClient
 from pymongo.collection import Collection
@@ -11,8 +10,8 @@ class MongoClientManager:
     """Thread-safe singleton manager for PyMongo client and database instances."""
 
     _lock = threading.Lock()
-    _client: Optional[MongoClient] = None
-    _db_name: Optional[str] = None
+    _client: MongoClient | None = None
+    _db_name: str | None = None
 
     @classmethod
     def get_client(cls) -> MongoClient:
@@ -34,7 +33,7 @@ class MongoClientManager:
         return cls.get_client()[db_name]
 
     @classmethod
-    def set_client_override(cls, client: MongoClient, db_name: Optional[str] = None) -> None:
+    def set_client_override(cls, client: MongoClient, db_name: str | None = None) -> None:
         """Override the underlying MongoClient (used in tests with mongomock)."""
         with cls._lock:
             cls._client = client

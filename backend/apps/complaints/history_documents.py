@@ -1,5 +1,3 @@
-from typing import Optional
-
 from pydantic import Field
 
 from core.db.base_document import BaseDocument, PyObjectId
@@ -20,7 +18,7 @@ class ComplaintStatusHistoryDocument(BaseDocument):
     """Immutable audit record of complaint status transitions."""
 
     complaint_id: PyObjectId
-    from_status: Optional[str] = None
+    from_status: str | None = None
     to_status: str
     changed_by: PyObjectId
     reason: str = Field(default="", max_length=1000)
@@ -32,14 +30,14 @@ class ComplaintAssignmentDocument(BaseDocument):
     complaint_id: PyObjectId
     assigned_to: PyObjectId
     assigned_by: PyObjectId
-    department_id: Optional[PyObjectId] = None
+    department_id: PyObjectId | None = None
     notes: str = Field(default="", max_length=1000)
 
 
 class ComplaintAttachmentDocument(BaseDocument):
     """Metadata for uploaded complaint evidence files."""
 
-    complaint_id: Optional[PyObjectId] = None
+    complaint_id: PyObjectId | None = None
     uploaded_by: PyObjectId
     original_filename: str = Field(min_length=1, max_length=255)
     stored_filename: str = Field(min_length=1, max_length=255)

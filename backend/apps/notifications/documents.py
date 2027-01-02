@@ -1,13 +1,12 @@
 from datetime import datetime
-from enum import Enum
-from typing import Optional
+from enum import StrEnum
 
 from pydantic import Field
 
 from core.db.base_document import BaseDocument, PyObjectId
 
 
-class NotificationType(str, Enum):
+class NotificationType(StrEnum):
     COMPLAINT_SUBMITTED = "COMPLAINT_SUBMITTED"
     STATUS_CHANGED = "STATUS_CHANGED"
     NEW_MESSAGE = "NEW_MESSAGE"
@@ -24,6 +23,6 @@ class NotificationDocument(BaseDocument):
     title: str = Field(min_length=2, max_length=200)
     message: str = Field(min_length=2, max_length=1000)
     notification_type: NotificationType = NotificationType.SYSTEM
-    complaint_id: Optional[PyObjectId] = None
+    complaint_id: PyObjectId | None = None
     is_read: bool = False
-    read_at: Optional[datetime] = None
+    read_at: datetime | None = None

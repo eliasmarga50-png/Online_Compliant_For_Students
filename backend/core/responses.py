@@ -1,4 +1,4 @@
-from typing import Any, Optional
+from typing import Any
 
 from rest_framework import status
 from rest_framework.response import Response
@@ -6,9 +6,9 @@ from rest_framework.response import Response
 
 def success_response(
     data: Any = None,
-    message: Optional[str] = None,
+    message: str | None = None,
     status_code: int = status.HTTP_200_OK,
-    meta: Optional[dict[str, Any]] = None,
+    meta: dict[str, Any] | None = None,
 ) -> Response:
     """Return a standardized success JSON envelope."""
     payload: dict[str, Any] = {"success": True}
@@ -24,7 +24,7 @@ def success_response(
 def created_response(
     data: Any = None,
     message: str = "Resource created successfully.",
-    meta: Optional[dict[str, Any]] = None,
+    meta: dict[str, Any] | None = None,
 ) -> Response:
     return success_response(
         data=data,
@@ -39,7 +39,7 @@ def paginated_response(
     page: int,
     page_size: int,
     total: int,
-    message: Optional[str] = None,
+    message: str | None = None,
 ) -> Response:
     total_pages = max(1, (total + page_size - 1) // page_size) if page_size > 0 else 1
     meta = {

@@ -1,5 +1,6 @@
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any, Callable, Optional
+from typing import Any
 
 from core.db.repository import BaseRepository
 
@@ -35,11 +36,11 @@ def parse_pagination_params(query_params: dict[str, Any]) -> PaginationParams:
 
 def paginate_repository(
     repository: BaseRepository,
-    filter_query: Optional[dict[str, Any]] = None,
-    sort: Optional[list[tuple[str, int]]] = None,
+    filter_query: dict[str, Any] | None = None,
+    sort: list[tuple[str, int]] | None = None,
     page: int = 1,
     page_size: int = DEFAULT_PAGE_SIZE,
-    serializer_fn: Optional[Callable[[dict[str, Any]], Any]] = None,
+    serializer_fn: Callable[[dict[str, Any]], Any] | None = None,
 ) -> dict[str, Any]:
     """Execute a paginated query against a MongoDB repository."""
     params = PaginationParams(page=max(1, page), page_size=max(1, min(page_size, MAX_PAGE_SIZE)))

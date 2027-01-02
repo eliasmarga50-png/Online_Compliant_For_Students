@@ -1,13 +1,12 @@
 from datetime import datetime
-from enum import Enum
-from typing import Optional
+from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
 from core.db.base_document import BaseDocument, PyObjectId
 
 
-class UserRole(str, Enum):
+class UserRole(StrEnum):
     STUDENT = "STUDENT"
     ADMIN = "ADMIN"
     SUPERADMIN = "SUPERADMIN"
@@ -31,11 +30,11 @@ class UserDocument(BaseDocument):
     role: UserRole = UserRole.STUDENT
 
     # Student & Departmental profile metadata
-    student_id: Optional[str] = Field(default=None, max_length=50)
-    department_id: Optional[PyObjectId] = None
-    department_name: Optional[str] = Field(default=None, max_length=120)
-    year: Optional[int] = Field(default=None, ge=1, le=8)
-    phone: Optional[str] = Field(default=None, max_length=30)
+    student_id: str | None = Field(default=None, max_length=50)
+    department_id: PyObjectId | None = None
+    department_name: str | None = Field(default=None, max_length=120)
+    year: int | None = Field(default=None, ge=1, le=8)
+    phone: str | None = Field(default=None, max_length=30)
 
     # Account lifecycle & security state
     is_active: bool = True
@@ -44,7 +43,7 @@ class UserDocument(BaseDocument):
     notification_preferences: NotificationPreferences = Field(
         default_factory=NotificationPreferences
     )
-    last_login_at: Optional[datetime] = None
+    last_login_at: datetime | None = None
 
     def to_public_dict(self) -> dict:
         """Return safe user representation without password_hash."""

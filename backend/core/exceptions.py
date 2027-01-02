@@ -1,10 +1,11 @@
 import logging
-from typing import Any, Optional
+from typing import Any
 
 from django.conf import settings
 from pymongo.errors import PyMongoError
 from rest_framework import status
-from rest_framework.exceptions import APIException, ValidationError as DRFValidationError
+from rest_framework.exceptions import APIException
+from rest_framework.exceptions import ValidationError as DRFValidationError
 from rest_framework.response import Response
 from rest_framework.views import exception_handler
 
@@ -20,10 +21,10 @@ class AppError(Exception):
 
     def __init__(
         self,
-        message: Optional[str] = None,
-        error_code: Optional[str] = None,
-        status_code: Optional[int] = None,
-        details: Optional[Any] = None,
+        message: str | None = None,
+        error_code: str | None = None,
+        status_code: int | None = None,
+        details: Any | None = None,
     ) -> None:
         self.message = message or self.default_message
         if error_code:
@@ -73,8 +74,8 @@ class DatabaseUnavailableError(AppError):
 def _build_error_payload(
     message: str,
     code: str,
-    details: Optional[Any] = None,
-    request_id: Optional[str] = None,
+    details: Any | None = None,
+    request_id: str | None = None,
 ) -> dict[str, Any]:
     payload: dict[str, Any] = {
         "success": False,
@@ -126,7 +127,9 @@ def custom_exception_handler(exc: Exception, context: dict[str, Any]) -> Respons
                 status=response.status_code,
             )
         if isinstance(exc, APIException):
-            detail = response.data.get("detail") if isinstance(response.data, dict) else response.data
+            detail = (
+                response.data.get("detail") if isinstance(response.data, dict) else response.data
+            )
             return Response(
                 _build_error_payload(
                     str(detail or exc.default_detail),

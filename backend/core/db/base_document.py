@@ -1,5 +1,5 @@
-from datetime import datetime, timezone
-from typing import Annotated, Any, Optional, Self
+from datetime import UTC, datetime
+from typing import Annotated, Any, Self
 
 from bson import ObjectId
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field
@@ -17,7 +17,7 @@ PyObjectId = Annotated[str, BeforeValidator(_validate_object_id)]
 
 
 def utc_now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 class BaseDocument(BaseModel):
@@ -30,7 +30,7 @@ class BaseDocument(BaseModel):
         use_enum_values=True,
     )
 
-    id: Optional[PyObjectId] = Field(default=None, alias="_id")
+    id: PyObjectId | None = Field(default=None, alias="_id")
     created_at: datetime = Field(default_factory=utc_now)
     updated_at: datetime = Field(default_factory=utc_now)
 
@@ -44,7 +44,7 @@ class BaseDocument(BaseModel):
         return data
 
     @classmethod
-    def from_mongo(cls, doc: Optional[dict[str, Any]]) -> Optional[Self]:
+    def from_mongo(cls, doc: dict[str, Any] | None) -> Self | None:
         """Hydrate a Pydantic document from a raw MongoDB dict."""
         if doc is None:
             return None

@@ -2,7 +2,8 @@ import re
 from typing import Any, TypeVar
 
 from bson import ObjectId
-from pydantic import BaseModel, ValidationError as PydanticValidationError
+from pydantic import BaseModel
+from pydantic import ValidationError as PydanticValidationError
 
 from core.exceptions import ValidationError
 
@@ -11,7 +12,7 @@ T = TypeVar("T", bound=BaseModel)
 EMAIL_REGEX = re.compile(r"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$")
 
 
-def validate_schema(schema_cls: type[T], data: dict[str, Any]) -> T:
+def validate_schema[T: BaseModel](schema_cls: type[T], data: dict[str, Any]) -> T:
     """Validate an incoming dictionary against a Pydantic schema."""
     try:
         return schema_cls.model_validate(data)
@@ -34,7 +35,9 @@ def validate_object_id(value: str, field_name: str = "id") -> ObjectId:
     if not value or not ObjectId.is_valid(str(value)):
         raise ValidationError(
             message=f"Invalid {field_name}.",
-            details=[{"field": field_name, "message": "Must be a valid 24-character hex ObjectId."}],
+            details=[
+                {"field": field_name, "message": "Must be a valid 24-character hex ObjectId."}
+            ],
         )
     return ObjectId(str(value))
 

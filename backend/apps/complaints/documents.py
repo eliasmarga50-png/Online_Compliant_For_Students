@@ -1,13 +1,12 @@
 from datetime import datetime
-from enum import Enum
-from typing import Optional
+from enum import StrEnum
 
 from pydantic import Field
 
 from core.db.base_document import BaseDocument, PyObjectId
 
 
-class ComplaintStatus(str, Enum):
+class ComplaintStatus(StrEnum):
     SUBMITTED = "SUBMITTED"
     UNDER_REVIEW = "UNDER_REVIEW"
     ASSIGNED = "ASSIGNED"
@@ -20,14 +19,14 @@ class ComplaintStatus(str, Enum):
     REOPENED = "REOPENED"
 
 
-class ComplaintPriority(str, Enum):
+class ComplaintPriority(StrEnum):
     LOW = "LOW"
     MEDIUM = "MEDIUM"
     HIGH = "HIGH"
     URGENT = "URGENT"
 
 
-class AppealStatus(str, Enum):
+class AppealStatus(StrEnum):
     NONE = "NONE"
     PENDING = "PENDING"
     APPROVED = "APPROVED"
@@ -99,9 +98,9 @@ class ComplaintDocument(BaseDocument):
 
     tracking_number: str = Field(min_length=6, max_length=32)
     student_id: PyObjectId
-    department_id: Optional[PyObjectId] = None
-    category_id: Optional[PyObjectId] = None
-    assigned_to: Optional[PyObjectId] = None
+    department_id: PyObjectId | None = None
+    category_id: PyObjectId | None = None
+    assigned_to: PyObjectId | None = None
 
     title: str = Field(min_length=5, max_length=255)
     description: str = Field(min_length=10, max_length=5000)
@@ -112,11 +111,11 @@ class ComplaintDocument(BaseDocument):
     is_confidential: bool = False
     attachment_ids: list[PyObjectId] = Field(default_factory=list)
 
-    due_at: Optional[datetime] = None
-    resolved_at: Optional[datetime] = None
-    closed_at: Optional[datetime] = None
+    due_at: datetime | None = None
+    resolved_at: datetime | None = None
+    closed_at: datetime | None = None
     reopened_count: int = Field(default=0, ge=0)
 
     appeal_status: AppealStatus = AppealStatus.NONE
-    appeal_reason: Optional[str] = Field(default=None, max_length=2000)
+    appeal_reason: str | None = Field(default=None, max_length=2000)
     rating_submitted: bool = False

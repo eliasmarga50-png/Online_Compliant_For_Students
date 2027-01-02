@@ -1,5 +1,5 @@
-from datetime import datetime, timezone
-from typing import Any, Optional
+from datetime import UTC, datetime
+from typing import Any
 
 from bson import ObjectId
 from bson.errors import InvalidId
@@ -48,25 +48,23 @@ class BaseRepository:
             raise ValueError("collection_name must be defined on repository subclass")
         return get_collection(self.collection_name)
 
-    def find_by_id(self, doc_id: str | ObjectId, projection: Optional[dict] = None) -> Optional[dict]:
+    def find_by_id(self, doc_id: str | ObjectId, projection: dict | None = None) -> dict | None:
         try:
             oid = to_object_id(doc_id)
         except ValueError:
             return None
         return self.collection.find_one({"_id": oid}, projection)
 
-    def find_one(
-        self, filter_query: dict[str, Any], projection: Optional[dict] = None
-    ) -> Optional[dict]:
+    def find_one(self, filter_query: dict[str, Any], projection: dict | None = None) -> dict | None:
         return self.collection.find_one(sanitize_filter(filter_query), projection)
 
     def find_many(
         self,
-        filter_query: Optional[dict[str, Any]] = None,
-        sort: Optional[list[tuple[str, int]]] = None,
+        filter_query: dict[str, Any] | None = None,
+        sort: list[tuple[str, int]] | None = None,
         skip: int = 0,
         limit: int = 20,
-        projection: Optional[dict] = None,
+        projection: dict | None = None,
     ) -> list[dict]:
         query = sanitize_filter(filter_query or {})
         cursor = self.collection.find(query, projection)
@@ -78,12 +76,12 @@ class BaseRepository:
             cursor = cursor.limit(limit)
         return list(cursor)
 
-    def count(self, filter_query: Optional[dict[str, Any]] = None) -> int:
+    def count(self, filter_query: dict[str, Any] | None = None) -> int:
         query = sanitize_filter(filter_query or {})
         return self.collection.count_documents(query)
 
     def insert_one(self, document: dict[str, Any]) -> dict[str, Any]:
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         doc = {**document}
         doc.setdefault("created_at", now)
         doc.setdefault("updated_at", now)
@@ -95,12 +93,10 @@ class BaseRepository:
         self,
         doc_id: str | ObjectId,
         update_fields: dict[str, Any],
-        unset_fields: Optional[dict[str, Any]] = None,
-    ) -> Optional[dict]:
+        unset_fields: dict[str, Any] | None = None,
+    ) -> dict | None:
         oid = to_object_id(doc_id)
-        payload: dict[str, Any] = {
-            "$set": {**update_fields, "updated_at": datetime.now(timezone.utc)}
-        }
+        payload: dict[str, Any] = {"$set": {**update_fields, "updated_at": datetime.now(UTC)}}
         if unset_fields:
             payload["$unset"] = unset_fields
         return self.collection.find_one_and_update(
