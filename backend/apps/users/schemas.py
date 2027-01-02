@@ -28,3 +28,13 @@ class StudentRegisterRequest(BaseModel):
     @classmethod
     def validate_password(cls, value: str) -> str:
         return validate_password_strength(value)
+
+
+class LoginRequest(BaseModel):
+    identifier: str = Field(min_length=3, max_length=255)
+    password: str = Field(min_length=1, max_length=128)
+
+    @field_validator("identifier")
+    @classmethod
+    def clean_identifier(cls, value: str) -> str:
+        return sanitize_text(value)

@@ -1,10 +1,13 @@
+from datetime import UTC, datetime
+
 from apps.audit.documents import AuditLogDocument
 from apps.audit.repositories import AuditLogRepository
 from apps.users.documents import UserDocument, UserRole
 from apps.users.repositories import UserRepository
-from apps.users.schemas import StudentRegisterRequest
-from core.exceptions import ConflictError
-from core.security import hash_password
+from apps.users.schemas import LoginRequest, StudentRegisterRequest
+from core.exceptions import AuthenticationError, ConflictError, PermissionDeniedError
+from core.jwt_service import create_token_pair
+from core.security import hash_password, verify_password
 
 
 class AuthService:
@@ -54,3 +57,39 @@ class AuthService:
             ).to_mongo()
         )
         return hydrated.to_public_dict()
+
+    def login(self, payload: LoginRequest, ip_address: str | None = None) -> dict:
+        identifier = payload.identifier
+        user_raw = (
+            self.user_repo.find_by_email(identifier)
+            if "@" in identifier
+            else self.user_repo.find_by_username(identifier)
+        )
+        if not user_raw or not verify_password(payload.password, user_raw.get("password_hash", "")):
+            raise AuthenticationError("Invalid email/username or password.")
+
+        user = UserDocument.from_mongo(user_raw)
+        if user.is_suspended:
+            raise PermissionDeniedError("Your account has been suspended. Contact an administrator.")
+        if not user.is_active:
+            raise PermissionDeniedError("Your account is inactive. Please activate it first.")
+
+        now = datetime.now(UTC)
+        self.user_repo.update_by_id(user.id, {"last_login_at": now})
+        tokens = create_token_pair(
+            user_id=user.id,
+            role=user.role.value if hasattr(user.role, "value") else str(user.role),
+            department_id=user.department_id,
+        )
+
+        self.audit_repo.insert_one(
+            AuditLogDocument(
+                actor_id=user.id,
+                actor_role=str(user.role),
+                action="USER_LOGIN",
+                resource_type="user",
+                resource_id=user.id,
+                ip_address=ip_address,
+            ).to_mongo()
+        )
+        return {"user": user.to_public_dict(), "tokens": tokens}
