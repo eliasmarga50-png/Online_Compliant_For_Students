@@ -126,3 +126,55 @@ class ChangePasswordRequest(BaseModel):
     @classmethod
     def validate_password(cls, value: str) -> str:
         return validate_password_strength(value)
+
+
+class AdminCreateUserRequest(BaseModel):
+    username: str = Field(min_length=3, max_length=50)
+    email: str = Field(min_length=5, max_length=255)
+    password: str = Field(min_length=8, max_length=128)
+    full_name: str = Field(min_length=2, max_length=150)
+    role: str = Field(default="ADMIN")
+    department_id: str | None = None
+    department_name: str | None = Field(default=None, max_length=120)
+    student_id: str | None = Field(default=None, max_length=50)
+
+    @field_validator("username", "full_name")
+    @classmethod
+    def clean_strings(cls, value: str) -> str:
+        return sanitize_text(value)
+
+    @field_validator("email")
+    @classmethod
+    def validate_email(cls, value: str) -> str:
+        return validate_email_address(value)
+
+    @field_validator("password")
+    @classmethod
+    def validate_password(cls, value: str) -> str:
+        return validate_password_strength(value)
+
+    @field_validator("role")
+    @classmethod
+    def validate_role(cls, value: str) -> str:
+        upper = value.strip().upper()
+        if upper not in {"STUDENT", "ADMIN", "SUPERADMIN"}:
+            raise ValueError("Role must be STUDENT, ADMIN, or SUPERADMIN.")
+        return upper
+
+
+class AdminUpdateUserRequest(BaseModel):
+    full_name: str | None = Field(default=None, min_length=2, max_length=150)
+    role: str | None = None
+    department_id: str | None = None
+    department_name: str | None = Field(default=None, max_length=120)
+    is_active: bool | None = None
+
+    @field_validator("role")
+    @classmethod
+    def validate_role(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        upper = value.strip().upper()
+        if upper not in {"STUDENT", "ADMIN", "SUPERADMIN"}:
+            raise ValueError("Role must be STUDENT, ADMIN, or SUPERADMIN.")
+        return upper
