@@ -61,3 +61,16 @@ class PasswordResetConfirmRequest(BaseModel):
     @classmethod
     def validate_password(cls, value: str) -> str:
         return validate_password_strength(value)
+
+
+class AccountActivationRequest(BaseModel):
+    token: str = Field(min_length=10)
+
+
+class ResendActivationRequest(BaseModel):
+    email: str = Field(min_length=5, max_length=255)
+
+    @field_validator("email")
+    @classmethod
+    def validate_email(cls, value: str) -> str:
+        return validate_email_address(value)

@@ -8,10 +8,12 @@ from apps.audit.repositories import AuditLogRepository, TokenBlacklistRepository
 from apps.users.documents import UserDocument, UserRole
 from apps.users.repositories import UserRepository
 from apps.users.schemas import (
+    AccountActivationRequest,
     LoginRequest,
     PasswordResetConfirmRequest,
     PasswordResetRequest,
     RefreshTokenRequest,
+    ResendActivationRequest,
     StudentRegisterRequest,
 )
 from apps.users.token_repository import UserTokenRepository
@@ -187,6 +189,40 @@ class AuthService:
                 actor_id=user_id,
                 actor_role="USER",
                 action="PASSWORD_RESET",
+                resource_type="user",
+                resource_id=user_id,
+            ).to_mongo()
+        )
+
+    def request_activation(self, payload: ResendActivationRequest) -> None:
+        user_raw = self.user_repo.find_by_email(payload.email)
+        if not user_raw or user_raw.get("is_verified"):
+            return
+        user_id = str(user_raw["_id"])
+        raw_token = self.token_repo.create_token(
+            user_id, purpose="account_activation", ttl_minutes=1440
+        )
+        send_mail(
+            subject="OCFS Account Activation",
+            message=f"Use the following token to activate your account: {raw_token}",
+            from_email=settings.DEFAULT_FROM_EMAIL,
+            recipient_list=[user_raw["email"]],
+            fail_silently=True,
+        )
+
+    def activate_account(self, payload: AccountActivationRequest) -> None:
+        token_doc = self.token_repo.consume_valid_token(
+            payload.token, purpose="account_activation"
+        )
+        if not token_doc:
+            raise ValidationError("Activation token is invalid or has expired.")
+        user_id = str(token_doc["user_id"])
+        self.user_repo.update_by_id(user_id, {"is_active": True, "is_verified": True})
+        self.audit_repo.insert_one(
+            AuditLogDocument(
+                actor_id=user_id,
+                actor_role="USER",
+                action="ACCOUNT_ACTIVATED",
                 resource_type="user",
                 resource_id=user_id,
             ).to_mongo()

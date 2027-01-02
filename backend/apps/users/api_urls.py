@@ -1,11 +1,13 @@
 from django.urls import path
 
 from apps.users.api_views import (
+    ActivateAccountView,
     LoginView,
     LogoutView,
     PasswordResetConfirmView,
     PasswordResetView,
     RefreshTokenView,
+    ResendActivationView,
     StudentRegisterView,
 )
 
@@ -20,4 +22,6 @@ urlpatterns = [
         PasswordResetConfirmView.as_view(),
         name="api-auth-password-reset-confirm",
     ),
+    path("activate/", ActivateAccountView.as_view(), name="api-auth-activate"),
+    path("activate/resend/", ResendActivationView.as_view(), name="api-auth-activate-resend"),
 ]

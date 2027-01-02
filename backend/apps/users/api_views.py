@@ -2,10 +2,12 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.views import APIView
 
 from apps.users.schemas import (
+    AccountActivationRequest,
     LoginRequest,
     PasswordResetConfirmRequest,
     PasswordResetRequest,
     RefreshTokenRequest,
+    ResendActivationRequest,
     StudentRegisterRequest,
 )
 from apps.users.services import AuthService
@@ -84,3 +86,27 @@ class PasswordResetConfirmView(APIView):
         payload = validate_schema(PasswordResetConfirmRequest, request.data)
         AuthService().confirm_password_reset(payload)
         return success_response(message="Password has been reset successfully.")
+
+
+class ActivateAccountView(APIView):
+    """Activate a user account using a valid activation token."""
+
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        payload = validate_schema(AccountActivationRequest, request.data)
+        AuthService().activate_account(payload)
+        return success_response(message="Account activated successfully.")
+
+
+class ResendActivationView(APIView):
+    """Resend an account activation token to an unverified email."""
+
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        payload = validate_schema(ResendActivationRequest, request.data)
+        AuthService().request_activation(payload)
+        return success_response(
+            message="If the account is eligible, an activation link has been sent."
+        )
