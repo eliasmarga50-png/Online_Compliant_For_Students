@@ -41,3 +41,34 @@ class IsAdminOrSuperAdmin(HasRole):
 class IsSuperAdmin(HasRole):
     allowed_roles = ("SUPERADMIN",)
     message = "Superadministrator access required."
+
+
+def check_department_scope(user, target_department_id: str | None) -> bool:
+    """Return True if user is SUPERADMIN or an ADMIN belonging to target_department_id."""
+    role = getattr(user, "role", None)
+    if role == "SUPERADMIN":
+        return True
+    if role == "ADMIN":
+        user_dept = getattr(user, "department_id", None)
+        return bool(user_dept and target_department_id and str(user_dept) == str(target_department_id))
+    return False
+
+
+def resolve_department_filter(user, requested_department_id: str | None = None) -> str | None:
+    """Enforce department scoping for ADMIN queries while allowing SUPERADMIN filtering."""
+    role = getattr(user, "role", None)
+    if role == "SUPERADMIN":
+        return requested_department_id
+    if role == "ADMIN":
+        return getattr(user, "department_id", None)
+    return None
+
+
+class IsDepartmentScopedAdmin(IsAdminOrSuperAdmin):
+    """Object-level permission enforcing department scoping for ADMINs."""
+
+    message = "You do not have access to resources outside your department."
+
+    def has_object_permission(self, request, view, obj) -> bool:
+        dept_id = obj.get("department_id") if isinstance(obj, dict) else getattr(obj, "department_id", None)
+        return check_department_scope(request.user, dept_id)
