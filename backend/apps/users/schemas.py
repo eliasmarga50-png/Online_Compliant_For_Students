@@ -74,3 +74,12 @@ class ResendActivationRequest(BaseModel):
     @classmethod
     def validate_email(cls, value: str) -> str:
         return validate_email_address(value)
+
+
+class SuspendUserRequest(BaseModel):
+    reason: str = Field(default="Policy violation", min_length=3, max_length=500)
+
+    @field_validator("reason")
+    @classmethod
+    def clean_reason(cls, value: str) -> str:
+        return sanitize_text(value)
