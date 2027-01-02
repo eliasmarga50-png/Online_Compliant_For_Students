@@ -137,3 +137,16 @@ class AuthService:
             department_id=user.department_id,
         )
         return {"tokens": tokens}
+
+    def logout(self, payload: RefreshTokenRequest, actor_id: str, actor_role: str) -> None:
+        token_data = decode_token(payload.refresh, expected_type="refresh")
+        self._revoke_refresh_token(token_data)
+        self.audit_repo.insert_one(
+            AuditLogDocument(
+                actor_id=actor_id,
+                actor_role=actor_role,
+                action="USER_LOGOUT",
+                resource_type="user",
+                resource_id=actor_id,
+            ).to_mongo()
+        )

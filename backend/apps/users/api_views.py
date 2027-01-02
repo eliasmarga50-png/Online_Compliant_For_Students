@@ -1,4 +1,4 @@
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.views import APIView
 
 from apps.users.schemas import LoginRequest, RefreshTokenRequest, StudentRegisterRequest
@@ -43,3 +43,14 @@ class RefreshTokenView(APIView):
         payload = validate_schema(RefreshTokenRequest, request.data)
         result = AuthService().refresh_tokens(payload)
         return success_response(data=result, message="Tokens refreshed successfully.")
+
+
+class LogoutView(APIView):
+    """Revoke the user's refresh token on logout."""
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        payload = validate_schema(RefreshTokenRequest, request.data)
+        AuthService().logout(payload, actor_id=request.user.id, actor_role=request.user.role)
+        return success_response(message="Logged out successfully.")
