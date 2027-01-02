@@ -1,7 +1,7 @@
 from rest_framework.permissions import AllowAny
 from rest_framework.views import APIView
 
-from apps.users.schemas import LoginRequest, StudentRegisterRequest
+from apps.users.schemas import LoginRequest, RefreshTokenRequest, StudentRegisterRequest
 from apps.users.services import AuthService
 from core.responses import created_response, success_response
 from core.validators import validate_schema
@@ -32,3 +32,14 @@ class LoginView(APIView):
         ip_address = request.META.get("REMOTE_ADDR")
         result = AuthService().login(payload, ip_address=ip_address)
         return success_response(data=result, message="Login successful.")
+
+
+class RefreshTokenView(APIView):
+    """Rotate a valid refresh token for a new access/refresh token pair."""
+
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        payload = validate_schema(RefreshTokenRequest, request.data)
+        result = AuthService().refresh_tokens(payload)
+        return success_response(data=result, message="Tokens refreshed successfully.")

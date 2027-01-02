@@ -1,12 +1,12 @@
 from datetime import UTC, datetime
 
-from apps.audit.documents import AuditLogDocument
-from apps.audit.repositories import AuditLogRepository
+from apps.audit.documents import AuditLogDocument, TokenBlacklistDocument
+from apps.audit.repositories import AuditLogRepository, TokenBlacklistRepository
 from apps.users.documents import UserDocument, UserRole
 from apps.users.repositories import UserRepository
-from apps.users.schemas import LoginRequest, StudentRegisterRequest
+from apps.users.schemas import LoginRequest, RefreshTokenRequest, StudentRegisterRequest
 from core.exceptions import AuthenticationError, ConflictError, PermissionDeniedError
-from core.jwt_service import create_token_pair
+from core.jwt_service import create_token_pair, decode_token
 from core.security import hash_password, verify_password
 
 
@@ -16,6 +16,7 @@ class AuthService:
     def __init__(self) -> None:
         self.user_repo = UserRepository()
         self.audit_repo = AuditLogRepository()
+        self.blacklist_repo = TokenBlacklistRepository()
 
     def register_student(
         self, payload: StudentRegisterRequest, ip_address: str | None = None
@@ -93,3 +94,46 @@ class AuthService:
             ).to_mongo()
         )
         return {"user": user.to_public_dict(), "tokens": tokens}
+
+    def _revoke_refresh_token(self, payload: dict) -> None:
+        jti = payload.get("jti")
+        user_id = payload.get("sub")
+        exp = payload.get("exp")
+        expires_at = (
+            datetime.fromtimestamp(exp, tz=UTC)
+            if isinstance(exp, (int, float))
+            else datetime.now(UTC)
+        )
+        if jti and user_id and not self.blacklist_repo.is_revoked(jti):
+            self.blacklist_repo.insert_one(
+                TokenBlacklistDocument(
+                    jti=jti,
+                    user_id=str(user_id),
+                    expires_at=expires_at,
+                ).to_mongo()
+            )
+
+    def refresh_tokens(self, payload: RefreshTokenRequest) -> dict:
+        token_data = decode_token(payload.refresh, expected_type="refresh")
+        jti = token_data.get("jti")
+        if not jti or self.blacklist_repo.is_revoked(jti):
+            raise AuthenticationError("Refresh token has been revoked or already used.")
+
+        user_raw = self.user_repo.find_by_id(token_data["sub"])
+        if not user_raw:
+            raise AuthenticationError("User account no longer exists.")
+
+        user = UserDocument.from_mongo(user_raw)
+        if user.is_suspended:
+            raise PermissionDeniedError("Your account has been suspended.")
+        if not user.is_active:
+            raise PermissionDeniedError("Your account is inactive.")
+
+        # Rotate refresh token: revoke old JTI and issue a fresh pair
+        self._revoke_refresh_token(token_data)
+        tokens = create_token_pair(
+            user_id=user.id,
+            role=user.role.value if hasattr(user.role, "value") else str(user.role),
+            department_id=user.department_id,
+        )
+        return {"tokens": tokens}

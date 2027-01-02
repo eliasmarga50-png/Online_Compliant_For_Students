@@ -38,3 +38,7 @@ class LoginRequest(BaseModel):
     @classmethod
     def clean_identifier(cls, value: str) -> str:
         return sanitize_text(value)
+
+
+class RefreshTokenRequest(BaseModel):
+    refresh: str = Field(min_length=10)
